@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { desc } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { jobs } from "@/db/schema";
 import { buttonClasses } from "@/components/ui";
 import { deleteJobAction, togglePublishAction } from "@/app/admin/(dash)/jobs/actions";
@@ -14,7 +14,7 @@ export default async function AdminJobsPage({
   searchParams: Promise<{ created?: string; updated?: string; deleted?: string }>;
 }) {
   const params = await searchParams;
-  const rows = await db.select().from(jobs).orderBy(desc(jobs.createdAt));
+  const rows = await getDb().select().from(jobs).orderBy(desc(jobs.createdAt));
 
   const banner = params.created
     ? "Job created successfully."

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { contactMessages } from "@/db/schema";
 import { notifyTeam, sendAutoReply } from "@/lib/email";
 import { verifyTurnstile } from "@/lib/turnstile";
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
   const { name, email, phone, role, message } = parsed.data;
 
   try {
-    await db.insert(contactMessages).values({
+    await getDb().insert(contactMessages).values({
       name,
       email,
       phone: phone ?? null,

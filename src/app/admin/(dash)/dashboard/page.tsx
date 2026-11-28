@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { desc, sql } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import {
   contactMessages,
   jobs,
@@ -24,17 +24,17 @@ export default async function AdminDashboardPage() {
     recentMessages,
     recentResumes,
   ] = await Promise.all([
-    db.select({ count: sql<number>`count(*)::int` }).from(jobs),
-    db
+    getDb().select({ count: sql<number>`count(*)::int` }).from(jobs),
+    getDb()
       .select({ count: sql<number>`count(*)::int` })
       .from(jobs)
       .where(sql`${jobs.published} = true`),
-    db.select({ count: sql<number>`count(*)::int` }).from(contactMessages),
-    db.select({ count: sql<number>`count(*)::int` }).from(resumes),
-    db.select({ count: sql<number>`count(*)::int` }).from(vacancies),
-    db.select({ count: sql<number>`count(*)::int` }).from(subscribers),
-    db.select().from(contactMessages).orderBy(desc(contactMessages.createdAt)).limit(4),
-    db.select().from(resumes).orderBy(desc(resumes.createdAt)).limit(4),
+    getDb().select({ count: sql<number>`count(*)::int` }).from(contactMessages),
+    getDb().select({ count: sql<number>`count(*)::int` }).from(resumes),
+    getDb().select({ count: sql<number>`count(*)::int` }).from(vacancies),
+    getDb().select({ count: sql<number>`count(*)::int` }).from(subscribers),
+    getDb().select().from(contactMessages).orderBy(desc(contactMessages.createdAt)).limit(4),
+    getDb().select().from(resumes).orderBy(desc(resumes.createdAt)).limit(4),
   ]);
 
   const cards = [

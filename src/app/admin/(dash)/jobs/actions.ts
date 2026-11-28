@@ -3,7 +3,7 @@
 import { and, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { jobs } from "@/db/schema";
 import { requireStaff } from "@/lib/auth";
 import type { JobFormState } from "@/lib/job-form-types";
@@ -50,13 +50,13 @@ export async function createJobAction(
     return { errors: { slug: "Enter a slug using letters and numbers" }, message: "Invalid slug." };
   }
 
-  const existing = await db.select({ id: jobs.id }).from(jobs).where(eq(jobs.slug, slug)).limit(1);
+  const existing = await getDb().select({ id: jobs.id }).from(jobs).where(eq(jobs.slug, slug)).limit(1);
   if (existing.length > 0) {
     return { errors: { slug: "That slug is already in use" }, message: "Choose another slug." };
   }
 
   try {
-    await db.insert(jobs).values({
+    await getDb().insert(jobs).values({
       slug,
       title: parsed.data.title,
       location: parsed.data.location,
@@ -101,7 +101,7 @@ export async function updateJobAction(
     return { errors: { slug: "Enter a slug using letters and numbers" }, message: "Invalid slug." };
   }
 
-  const conflict = await db
+  const conflict = await getDb()
     .select({ id: jobs.id })
     .from(jobs)
     .where(and(eq(jobs.slug, slug), ne(jobs.id, id)))
@@ -111,7 +111,7 @@ export async function updateJobAction(
   }
 
   try {
-    await db
+    await getDb()
       .update(jobs)
       .set({
         slug,
@@ -143,7 +143,7 @@ export async function togglePublishAction(formData: FormData): Promise<void> {
   const nextPublished = formData.get("published") === "true";
   if (!Number.isInteger(id) || id <= 0) redirect("/admin/jobs");
 
-  await db
+  await getDb()
     .update(jobs)
     .set({ published: !nextPublished, updatedAt: new Date() })
     .where(eq(jobs.id, id));
@@ -157,7 +157,7 @@ export async function deleteJobAction(formData: FormData): Promise<void> {
   const id = Number(formData.get("id"));
   if (!Number.isInteger(id) || id <= 0) redirect("/admin/jobs");
 
-  await db.delete(jobs).where(eq(jobs.id, id));
+  await getDb().delete(jobs).where(eq(jobs.id, id));
   refreshJobSurfaces();
   redirect("/admin/jobs?deleted=1");
 }

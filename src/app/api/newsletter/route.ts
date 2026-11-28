@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { subscribers } from "@/db/schema";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { fieldErrorsFrom, newsletterSchema } from "@/lib/validation";
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    await db
+    await getDb()
       .insert(subscribers)
       .values({
         email: parsed.data.email.toLowerCase(),

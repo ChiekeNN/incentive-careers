@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { resumes } from "@/db/schema";
 import { getStaffSession } from "@/lib/auth";
 
@@ -21,7 +21,7 @@ export async function GET(
     return NextResponse.json({ ok: false, message: "Invalid id" }, { status: 400 });
   }
 
-  const rows = await db.select().from(resumes).where(eq(resumes.id, numericId)).limit(1);
+  const rows = await getDb().select().from(resumes).where(eq(resumes.id, numericId)).limit(1);
   const resume = rows[0];
   if (!resume) {
     return NextResponse.json({ ok: false, message: "Not found" }, { status: 404 });
