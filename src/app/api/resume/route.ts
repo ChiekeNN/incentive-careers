@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { resumes } from "@/db/schema";
 import { notifyTeam, sendAutoReply } from "@/lib/email";
 import { verifyTurnstile } from "@/lib/turnstile";
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
   const buffer = Buffer.from(await file.arrayBuffer());
 
   try {
-    await db.insert(resumes).values({
+    await getDb().insert(resumes).values({
       name: parsed.data.name,
       email: parsed.data.email,
       phone: parsed.data.phone ?? null,

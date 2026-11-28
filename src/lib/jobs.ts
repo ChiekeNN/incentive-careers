@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, ilike, or, type SQL } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { jobs, type Job } from "@/db/schema";
 
 export type JobFilters = {
@@ -29,7 +29,7 @@ export async function listPublishedJobs(filters: JobFilters = {}): Promise<Job[]
     conditions.push(eq(jobs.location, filters.location));
   }
 
-  return db
+  return getDb()
     .select()
     .from(jobs)
     .where(and(...conditions))
@@ -37,16 +37,16 @@ export async function listPublishedJobs(filters: JobFilters = {}): Promise<Job[]
 }
 
 export async function listAllJobs(): Promise<Job[]> {
-  return db.select().from(jobs).orderBy(desc(jobs.createdAt));
+  return getDb().select().from(jobs).orderBy(desc(jobs.createdAt));
 }
 
 export async function getJobBySlug(slug: string): Promise<Job | null> {
-  const rows = await db.select().from(jobs).where(eq(jobs.slug, slug)).limit(1);
+  const rows = await getDb().select().from(jobs).where(eq(jobs.slug, slug)).limit(1);
   return rows[0] ?? null;
 }
 
 export async function getJobById(id: number): Promise<Job | null> {
-  const rows = await db.select().from(jobs).where(eq(jobs.id, id)).limit(1);
+  const rows = await getDb().select().from(jobs).where(eq(jobs.id, id)).limit(1);
   return rows[0] ?? null;
 }
 
@@ -54,7 +54,7 @@ export async function getJobFilterOptions(): Promise<{
   sectors: string[];
   locations: string[];
 }> {
-  const rows = await db
+  const rows = await getDb()
     .select({ sector: jobs.sector, location: jobs.location })
     .from(jobs)
     .where(eq(jobs.published, true))

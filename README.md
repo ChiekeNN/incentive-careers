@@ -87,7 +87,7 @@ Copy `.env.example` to `.env` and fill in the values.
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `DATABASE_URL` | yes | PostgreSQL connection string |
+| `DATABASE_URL` | yes (runtime) | PostgreSQL connection string; builds can run without it, but database-backed features require it |
 | `NEXT_PUBLIC_SITE_URL` | recommended | Canonical URL used for metadata, sitemap and JSON-LD |
 | `AUTH_SECRET` | yes (prod) | HMAC secret for the signed admin session cookie |
 | `ADMIN_EMAIL` | yes | Bootstrap staff account email |
@@ -176,5 +176,6 @@ Seed data (`scripts/seed.mjs`) creates the admin account and six sample roles, i
 - FAQ accordion uses native buttons with `aria-expanded`/`aria-controls`.
 - `prefers-reduced-motion` disables reveals, count-ups and the marquee.
 - Remote photography is served through `next/image` with explicit `sizes`; fonts are loaded with `display=swap` and preconnection hints.
-#   i n c e n t i v e - c a r e e r s  
+#   i n c e n t i v e - c a r e e r s 
+ 
  

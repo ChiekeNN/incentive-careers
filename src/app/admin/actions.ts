@@ -2,7 +2,7 @@
 
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { staff } from "@/db/schema";
 import {
   endStaffSession,
@@ -20,7 +20,7 @@ export async function loginAction(formData: FormData): Promise<void> {
   }
 
   try {
-    const rows = await db.select().from(staff).where(eq(staff.email, email)).limit(1);
+    const rows = await getDb().select().from(staff).where(eq(staff.email, email)).limit(1);
     const user = rows[0];
 
     if (user) {
@@ -35,7 +35,7 @@ export async function loginAction(formData: FormData): Promise<void> {
     const envPassword = process.env.ADMIN_PASSWORD ?? "Incentive2026!";
 
     if (email === envEmail && password === envPassword) {
-      const inserted = await db
+      const inserted = await getDb()
         .insert(staff)
         .values({
           name: "Incentive Careers Admin",

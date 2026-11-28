@@ -1,5 +1,5 @@
 import { desc } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import {
   contactMessages,
   resumes,
@@ -19,8 +19,8 @@ const sectionLinks = [
 
 export default async function AdminInboxPage() {
   const [messages, resumeRows, vacancyRows, subscriberRows] = await Promise.all([
-    db.select().from(contactMessages).orderBy(desc(contactMessages.createdAt)).limit(100),
-    db
+    getDb().select().from(contactMessages).orderBy(desc(contactMessages.createdAt)).limit(100),
+    getDb()
       .select({
         id: resumes.id,
         name: resumes.name,
@@ -35,8 +35,8 @@ export default async function AdminInboxPage() {
       .from(resumes)
       .orderBy(desc(resumes.createdAt))
       .limit(100),
-    db.select().from(vacancies).orderBy(desc(vacancies.createdAt)).limit(100),
-    db.select().from(subscribers).orderBy(desc(subscribers.createdAt)).limit(200),
+    getDb().select().from(vacancies).orderBy(desc(vacancies.createdAt)).limit(100),
+    getDb().select().from(subscribers).orderBy(desc(subscribers.createdAt)).limit(200),
   ]);
 
   return (
